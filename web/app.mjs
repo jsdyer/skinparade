@@ -18,10 +18,12 @@ async function start(){
  if(!res.ok)throw Error('Index unavailable')
  const {rows,palettes}=await res.json(),items=catalogue(rows)
  const years=new Set(rows.map(r=>r[2].slice(0,4)))
- const sets=[['Team Fortress','Half Life'],['Quake','Doom'],['Metallica','Linkin Park'],['Netscape','Linux'],['Blue','Red']]
+ const {mixes:sets,playlistLimit:limit,pageSize:step,sample:initial}=await (await fetch('./data/settings.json')).json()
+ $('limit').textContent=num(limit)
+ $('size').textContent=num(items.length)+' '
+ $('sampleCount').textContent=Object.keys(palettes).length
  const saved=new Map(),samples=items.filter(i=>Object.hasOwn(palettes,i.id))
  let state,results,shown,page=0
- const step=10
  function updateURL(){
   const p=new URLSearchParams({a:state.a,b:state.b})
   if(state.year)p.set('year',state.year)
@@ -31,7 +33,7 @@ async function start(){
  }
  function select(row){
   if(saved.has(row.id))saved.delete(row.id)
-  else if(saved.size<100)saved.set(row.id,row)
+  else if(saved.size<limit)saved.set(row.id,row)
   renderList()
   renderPlaylist()
   sample()
@@ -39,7 +41,7 @@ async function start(){
  function action(row){
   const has=saved.has(row.id)
   const b=button(has?'− Remove':'+ Playlist',()=>select(row))
-  b.disabled=!has&&saved.size===100
+  b.disabled=!has&&saved.size>=limit
   b.setAttribute('aria-label',b.textContent+' · '+row.name)
   return b
  }
@@ -145,7 +147,7 @@ async function start(){
   $('tabs').append(t)
  }
  for(const row of samples)$('sample').add(new Option(row.name,row.id))
- $('sample').value='winampskin_Team_Fortress_Classic'
+ $('sample').value=initial
  $('sample').onchange=sample
  $('compare').onsubmit=e=>{
   e.preventDefault()
@@ -174,7 +176,7 @@ async function start(){
  }
  const hash=()=>{
   if(state&&!new URLSearchParams(location.hash.slice(1)).has('a'))return
-  state=read(location.hash,years)
+  state=read(location.hash,years,sets[0])
   draw()
  }
  addEventListener('hashchange',hash)

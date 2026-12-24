@@ -15,7 +15,7 @@
 <header><a href="https://coolcode.ca/">← CoolCode</a><a href="#playlist">My playlist</a><a href="#notes">Source notes</a></header>
 <main>
 <div class="mast"><div><div class="tiny">Desktop music &nbsp; / &nbsp; Winamp archive</div>
-<h1>{{TITLE}}</h1></div><div class="badge">106,369 <small>archive entries</small></div></div>
+<h1>{{TITLE}}</h1></div><div class="badge"><span id="size">106,369 </span><small>archive entries</small></div></div>
 <p class="intro">Find the face you put on your MP3 player. Compare two searches and save a playlist of designs to revisit.</p>
 {{COMMITMENTS}}
 <section id="deck" aria-label="Compare Winamp titles">
@@ -32,7 +32,7 @@
 <div class="spread"><span id="caption">Pick a year to filter the results.</span><button id="reset">All years</button></div>
 </div>
 <div class="swatch">
-<div><div class="tiny">Colour sampler &nbsp; / &nbsp; 13 designs</div><select id="sample" aria-label="Choose a design for the colour sampler"></select></div>
+<div><div class="tiny">Colour sampler &nbsp; / &nbsp; <span id="sampleCount">13</span> designs</div><select id="sample" aria-label="Choose a design for the colour sampler"></select></div>
 <div><div id="paint"></div><small id="pigment" aria-live="polite">Select a colour for its share of the thumbnail.</small></div>
 <div class="stack"><a id="original">View at archive ↗</a><button id="pick">+ Playlist</button></div>
 </div>
@@ -48,7 +48,7 @@
 </section>
 <section id="playlist">
 <div class="spread"><h2>My playlist <span id="count"></span></h2><button id="export">Save CSV ↓</button></div>
-<p>Saved in this tab until you reload. Your CSV keeps the titles, dates and archive links. You can add up to 100 records.</p>
+<p>Saved in this tab until you reload. Your CSV keeps the titles, dates and archive links. You can add up to <span id="limit">100</span> records.</p>
 <div id="saved"></div>
 </section>
 <section id="notes">

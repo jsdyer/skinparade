@@ -19,9 +19,9 @@ export function compare(items,a,b){
 export function filter(hits,side,year){
  return hits.filter(h=>(!year||h.item.year===year)&&(side==='all'||(side==='a'&&h.left)||(side==='b'&&h.right)||(side==='both'&&h.left&&h.right))).map(h=>h.item)
 }
-export function read(hash,years){
+export function read(hash,years,defaults=['Team Fortress','Half Life']){
  const p=new URLSearchParams(hash.replace(/^#/,'')),y=p.get('year')
- return {a:(p.get('a')??'Team Fortress').trim().slice(0,70),b:(p.get('b')??'Half Life').trim().slice(0,70),
+ return {a:(p.get('a')??defaults[0]).trim().slice(0,70),b:(p.get('b')??defaults[1]).trim().slice(0,70),
          year:years.has(y)?y:'',side:['a','b','both'].includes(p.get('side'))?p.get('side'):'all'}
 }
 export const archive=id=>'https://archive.org/details/'+encodeURIComponent(id)

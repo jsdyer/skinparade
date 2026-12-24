@@ -36,3 +36,14 @@ test('ignore unknown options and guard spreadsheet formulas',()=>{
  assert.deepEqual(read('#a=A+B&b=&side=no&year=1970',new Set(['2020'])),{a:'A B',b:'',side:'all',year:''})
  assert.ok(csv([{name:'=evil',date:'2018-03-20',id:'test1'}]).includes("'=evil"))
 })
+
+test('custom presets remain editable',()=>{
+ const pair=['Classic','ICQ']
+ const {a,b}=read('',new Set(),pair)
+ assert.equal(a,'Classic')
+ assert.ok(compare(items,a,b).B>0)
+ const cfg=JSON.parse(readFileSync(new URL('../web/data/settings.json',import.meta.url)))
+ assert.ok(cfg.sample in data.palettes)
+ assert.ok(cfg.mixes.every(p=>p.length===2&&p.every(t=>typeof t==='string'&&t.length>0)))
+ assert.ok(cfg.pageSize>0&&cfg.playlistLimit>0)
+})

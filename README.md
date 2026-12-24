@@ -25,3 +25,7 @@ Use an empty cache for a new capture, or a complete stored set of page files to 
     python tests/browser_smoke.py
 
 The static build uses Python's standard library. Browser checks require Playwright and Chromium. Searches, exports and playlists run in memory. The URL fragment contains the two title searches, optional channel filter and publication year. It excludes the playlist.
+
+## Configuration and publishing
+
+Edit [settings.json](web/data/settings.json) to add a pair of title searches, choose a sample identifier from the palette data, or set a positive page size and playlist limit. The first pair opens by default. The tests exercise both starter presets and a custom pair. After checking the static build, push the changes to main. The Pages workflow tests the app and publishes dist. Check the shared search and the project report link on the published page.
