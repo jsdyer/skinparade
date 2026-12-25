@@ -3,8 +3,18 @@
 [Mix two title searches](https://coolcode.ca/skinparade/) · [Open the title dataset](web/data/skins.json)
 
 <!-- coolcode:guide -->
-Try Team Fortress and Half Life in the Winamp collection. Five titles match the first search and 44 match the second. Pick the 2019 bars to see which ones entered the archive that year. Save a few records to a playlist, then export the links before you close the tab.
+Open the archive calendar at February 28, 2019. That day alone accounts for 14,317 Winamp records. Choose Mix matches to see the two Team Fortress and six Half Life titles among them. Add Team Fortress Classic to your playlist, then save the CSV to keep its archive link.
 <!-- /coolcode:guide -->
+
+## Find the busy days
+
+[February 28, 2019](https://coolcode.ca/skinparade/#day=2019-02-28) was the busiest of 627 UTC publication dates in the edition. The 14,317 records that went public that day account for 13.5% of the collection. Step back through February 27, 26, 25 and 24 to find another 4,858, 3,641, 9,472 and 11,000 entries. Those five days account for **43,288 records**, or 40.7% of the full collection. The dates describe archive activity. A bulk post can contain artwork made years apart.
+
+- **Earliest** opens [June 21, 2013](https://coolcode.ca/skinparade/#day=2013-06-21). The lone record is [Winamp Skin Pack](https://archive.org/details/WinampSkinPack). The next date represented in this capture is exactly five years later, June 21, 2018.
+- **Days by record count** lists every active date. Equal counts share a rank and appear in chronological order. The arrows skip empty days or months. On an active date, press Left or Right to move to the previous or next active date. Home and End jump to the earliest and latest dates. Selecting a month opens its busiest date, with the earliest date winning a tie. The five-day comparison includes the selected day and the four preceding UTC dates, even when some had no entries.
+- A green dot marks a date matching either title search. The calendar totals always cover the full collection. Change the title searches to see different dots. The year and channel filters apply to the main results only. [Quake and Doom](https://coolcode.ca/skinparade/#day=2019-02-28&a=Quake&b=Doom) find 16 records on February 28.
+- **Mix matches** shows the matching records for one day. **All titles** opens the complete day for local filtering, paging and shuffling. Both use the existing playlist. The daily list starts hidden because community titles may include mature material. Changing the date or mix hides the list again. Selected days also link to reviewed examples in the colour sampler.
+- Select a date in the main results or colour sampler to jump to that day. **Link to this day** shares the UTC date and any custom title pair. It omits the local day filter, revealed results, sort order and playlist.
 
 ## What is counted
 
@@ -24,8 +34,8 @@ Use an empty cache for a new capture, or a complete stored set of page files to 
     python scripts/build.py
     python tests/browser_smoke.py
 
-The static build uses Python's standard library. Browser checks require Playwright and Chromium. Searches, exports and playlists run in memory. The URL fragment contains the two title searches, optional channel filter and publication year. It excludes the playlist.
+The static build uses Python's standard library. Browser checks require Playwright and Chromium. Searches, exports and playlists run in memory. The URL fragment can identify a title mix with optional channel and year filters, or a publication day with an optional mix. It excludes the playlist. Opening a record link takes you to the Internet Archive.
 
-## Configuration and publishing
+## Expand or customize
 
-Edit [settings.json](web/data/settings.json) to add a pair of title searches, choose a sample identifier from the palette data, or set a positive page size and playlist limit. The first pair opens by default. The tests exercise both starter presets and a custom pair. After checking the static build, push the changes to main. The Pages workflow tests the app and publishes dist. Check the shared search and the project report link on the published page.
+Edit [settings.json](web/data/settings.json) to add a pair of title searches, choose a sample identifier from the palette data, or set a positive page size and playlist limit. The first pair opens by default. The page size applies to the main results and the daily list. Every date, month and rank comes from the data. The calendar requires no date presets. To add a date, refresh the index using the reproduction steps above, inspect the new range and publication counts, and update the README, source note and corresponding test expectations. A new monthly high or a change in the busiest day can change the opening calendar and its worked example. The tests include sparse dates, a leap day, tied counts and a custom title pair. After checking the static build, push the changes to main. The Pages workflow tests the app and publishes dist. Check the shared search and the project report link on the published page.

@@ -1,4 +1,5 @@
-import {archive,catalogue,compare,csv,filter,read} from './model.mjs'
+import {mountCalendar} from './calendar.mjs'
+import {archive,catalogue,compare,csv,filter,read,shuffle} from './model.mjs'
 const $=id=>document.getElementById(id)
 const num=n=>n.toLocaleString('en-CA')
 function el(tag,text='',cls=''){
@@ -18,24 +19,27 @@ async function start(){
  if(!res.ok)throw Error('Index unavailable')
  const {rows,palettes}=await res.json(),items=catalogue(rows)
  const years=new Set(rows.map(r=>r[2].slice(0,4)))
- const {mixes:sets,playlistLimit:limit,pageSize:step,sample:initial}=await (await fetch('./data/settings.json')).json()
+ const settings=await (await fetch('./data/settings.json')).json()
+ const {mixes:sets,playlistLimit:limit,pageSize:step,sample:initial}=settings
  $('limit').textContent=num(limit)
  $('size').textContent=num(items.length)+' '
  $('sampleCount').textContent=Object.keys(palettes).length
  const saved=new Map(),samples=items.filter(i=>Object.hasOwn(palettes,i.id))
- let state,results,shown,page=0
+ let state,results,shown,page=0,routing=false
+ const route=hash=>history.replaceState(null,'',hash)
  function updateURL(){
   const p=new URLSearchParams({a:state.a,b:state.b})
   if(state.year)p.set('year',state.year)
   if(state.side!=='all')p.set('side',state.side)
   $('share').href='#'+p
-  history.replaceState(null,'','#'+p)
+  if(!routing)route('#'+p)
  }
  function select(row){
   if(saved.has(row.id))saved.delete(row.id)
   else if(saved.size<limit)saved.set(row.id,row)
   renderList()
   renderPlaylist()
+  calendar.list()
   sample()
  }
  function action(row){
@@ -45,17 +49,24 @@ async function start(){
   b.setAttribute('aria-label',b.textContent+' · '+row.name)
   return b
  }
- function record(row,index){
+ function record(row,index,showDate=true){
   const link=el('a',row.name+' ↗')
   link.href=archive(row.id)
   link.target='_blank'
   link.rel='noreferrer'
   const entry=el('div','','entry')
-  entry.append(el('small',String(index+1).padStart(2,'0')),link,el('time',row.date),action(row))
+  const stamp=el('time',row.date)
+  stamp.dateTime=row.date
+  if(showDate){
+   const browse=button(row.date,()=>calendar.open(row.date),'dateButton')
+   browse.setAttribute('aria-label','Explore archive day '+row.date)
+   stamp.replaceChildren(browse)
+  }
+  entry.append(el('small',String(index+1).padStart(2,'0')),link,stamp,action(row))
   return entry
  }
  function renderPlaylist(){
-  $('saved').replaceChildren(...[...saved.values()].map(record))
+  $('saved').replaceChildren(...[...saved.values()].map((row,i)=>record(row,i,false)))
   $('count').textContent='('+saved.size+')'
   $('export').disabled=!saved.size
  }
@@ -92,6 +103,7 @@ async function start(){
   $('a').value=state.a
   $('b').value=state.b
   results=compare(items,state.a,state.b)
+  calendar.mix(state,results.hits)
   const {A,B,both,bins}=results
   $('ac').textContent=num(A)
   $('bc').textContent=num(B)
@@ -118,6 +130,8 @@ async function start(){
  function sample(){
   const row=samples.find(i=>i.id===$('sample').value),palette=palettes[row.id]
   const sum=palette.reduce((s,p)=>s+p[1],0)
+  $('sampleDay').textContent='Archive day · '+row.date
+  $('sampleDay').onclick=()=>calendar.open(row.date)
   $('original').href=archive(row.id)
   $('original').target='_blank'
   $('original').rel='noreferrer'
@@ -157,10 +171,7 @@ async function start(){
  $('sort').onchange=refresh
  $('reset').onclick=()=>{state.year='';highlight()}
  $('shuffle').onclick=()=>{
-  for(let i=shown.length-1;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1))
-   ;[shown[i],shown[j]]=[shown[j],shown[i]]
-  }
+  shuffle(shown)
   page=0
   $('random').hidden=false
   $('sort').value='shuffle'
@@ -174,10 +185,20 @@ async function start(){
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),2500)
  }
+ const calendar=mountCalendar(items,settings,{el,record,route,samples,inspect(row){
+  $('sample').value=row.id
+  sample()
+  $('sample').focus({preventScroll:true})
+  $('sample').closest('.swatch').scrollIntoView({block:'center'})
+ }})
  const hash=()=>{
-  if(state&&!new URLSearchParams(location.hash.slice(1)).has('a'))return
+  const params=new URLSearchParams(location.hash.slice(1))
+  if(state&&!params.has('a')&&!params.has('day'))return
   state=read(location.hash,years,sets[0])
+  routing=params.has('day')
   draw()
+  if(routing)calendar.open(params.get('day'))
+  routing=false
  }
  addEventListener('hashchange',hash)
  sample()

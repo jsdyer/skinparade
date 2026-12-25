@@ -12,7 +12,7 @@
 {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-<header><a href="https://coolcode.ca/">← CoolCode</a><a href="#playlist">My playlist</a><a href="#notes">Source notes</a></header>
+<header><a href="https://coolcode.ca/">← CoolCode</a><button id="openDays">Archive calendar</button><a href="#playlist">My playlist</a><a href="#notes">Source notes</a></header>
 <main>
 <div class="mast"><div><div class="tiny">Desktop music &nbsp; / &nbsp; Winamp archive</div>
 <h1>{{TITLE}}</h1></div><div class="badge"><span id="size">106,369 </span><small>archive entries</small></div></div>
@@ -32,12 +32,13 @@
 <div class="spread"><span id="caption">Pick a year to filter the results.</span><button id="reset">All years</button></div>
 </div>
 <div class="swatch">
-<div><div class="tiny">Colour sampler &nbsp; / &nbsp; <span id="sampleCount">13</span> designs</div><select id="sample" aria-label="Choose a design for the colour sampler"></select></div>
+<div><div class="tiny">Colour sampler &nbsp; / &nbsp; <span id="sampleCount">13</span> designs</div><select id="sample" aria-label="Choose a design for the colour sampler"></select><button id="sampleDay" class="dateButton"></button></div>
 <div><div id="paint"></div><small id="pigment" aria-live="polite">Select a colour for its share of the thumbnail.</small></div>
 <div class="stack"><a id="original">View at archive ↗</a><button id="pick">+ Playlist</button></div>
 </div>
 </section>
-<p class="note">Years show when items went public at the archive. Many older designs arrived in bulk. The sampler shows six colours measured from a selected thumbnail.</p>
+<div class="spread mixFoot"><p class="note">Years show when entries went public. Select a record date to browse that day.</p>
+<button id="mixDate" hidden></button></div>
 <section id="records">
 <div class="spread"><h2>Matching records</h2><button id="shuffle">Shuffle results ⇄</button></div>
 <div id="tabs" aria-label="Filter the title matches" role="group"></div>
@@ -45,6 +46,56 @@
 <p class="note">Open a title for the original record and available previews on the Internet Archive. Community uploads can include mature content.</p>
 <div id="list"></div>
 <div id="paging" class="spread"><button id="prev">← Back</button><span id="page"></span><button id="next">Next →</button></div>
+</section>
+<section id="calendar" aria-labelledby="calTitle" tabindex="-1">
+<div class="bar"><b>SP–02 &nbsp; / &nbsp; Archive calendar</b><a id="dayLink">Link to this day ↗</a></div>
+<div class="calInner">
+<div class="spread">
+<div><h2 id="calTitle">When did the skins arrive?</h2>
+<p class="calSub"><span id="activeTotal"></span> records across <span id="activeDays"></span> UTC dates</p></div>
+<div class="calSelect"><label for="rankedDay">Days by record count</label>
+<div class="calRank"><select id="rankedDay"></select><button id="peakDay">Busiest</button></div></div>
+</div>
+<div class="calBody">
+<div class="calMonth">
+ <div class="calNav">
+  <button id="monthPrev" aria-label="Previous active month"></button>
+  <select id="month" aria-label="Archive month"></select>
+  <button id="monthNext" aria-label="Next active month"></button>
+ </div>
+ <div class="monthSummary"><button id="firstDay">Earliest</button><div id="monthInfo"></div><button id="lastDay">Latest</button></div>
+ <div class="week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+ <div id="days" role="group" aria-label="Record counts by UTC date"></div>
+ <div class="legend"><span>1–99</span><span>100–999</span><span>1,000+</span><span>In this mix</span></div>
+</div>
+<div class="calStats">
+ <div class="calNav">
+  <button id="dayPrev" aria-label="Previous active day"></button>
+  <h3 id="dayLabel"></h3>
+  <button id="dayNext" aria-label="Next active day"></button>
+ </div>
+ <div class="reading" role="status"><strong id="dayNumber"></strong><p id="dayShare"></p></div>
+ <p id="dayWindow"></p>
+ <div class="spread"><b class="tiny">Your mix on this day</b><a href="#deck">Edit mix</a></div>
+ <div class="dayChannels">
+  <div class="left"><span id="mixA"></span><b id="countA"></b></div>
+  <div class="right"><span id="mixB"></span><b id="countB"></b></div>
+ </div>
+ <p id="dayWarning">Choose which titles to show. Community uploads may include mature content.</p>
+ <div class="dayActions"><button id="showMix" aria-controls="dayResults" aria-describedby="dayWarning"></button>
+ <button id="showDay" aria-controls="dayResults" aria-describedby="dayWarning"></button></div>
+</div>
+</div>
+<div class="samples" hidden><b>In the colour sampler</b><div id="daySamples"></div></div>
+<p class="calExplain">Dates mark when records went public on the <a href="https://archive.org/details/winampskins" rel="noreferrer" target="_blank">Internet Archive</a>. Bulk posts can group designs made years apart. Counts tell us little about popularity.</p>
+<div id="dayResults" hidden tabindex="-1" role="region" aria-labelledby="dayTitle">
+ <div class="spread"><h3 id="dayTitle"></h3><button id="closeDay">Hide titles</button></div>
+ <div class="spread dayFilters"><label>Filter titles <input type="search" id="daySearch" autocomplete="off" maxlength="70"></label><b id="dayCount" role="status"></b><button id="dayShuffle">Shuffle</button></div>
+ <p id="dayEmpty" hidden>No matching titles on this date. Try a shorter search.</p>
+ <div id="dayRows"></div>
+ <div id="dayPaging" class="spread"><button id="dayPrevious">Back</button><span id="dayPage"></span><button id="dayMore">Next</button></div>
+</div>
+</div>
 </section>
 <section id="playlist">
 <div class="spread"><h2>My playlist <span id="count"></span></h2><button id="export">Save CSV ↓</button></div>
@@ -55,6 +106,7 @@
 <h2>How to read the display</h2>
 <p>CoolCode captured all 106,369 records returned by the <a href="https://archive.org/details/winampskins">Internet Archive Winamp Skins collection</a> on 24 December 2026. A record can hold a pack, a variant or a duplicate. Archive publication dates come from the UTC <code>publicdate</code> field. The chart skips years with no archive entries and scales both channels to the same maximum.</p>
 <p>Search matches a sequence of characters anywhere in the title after removing the common “Winamp Skin: ” prefix. It ignores case and accents and treats punctuation and underscores as spaces. “Red” also matches “infrared”. Leave a channel blank to search just one. A title matching both counts on each channel and appears once in the combined list.</p>
+<p>The calendar counts all records, regardless of the mixer’s year and channel filters. Months and days without entries are skipped by the navigation arrows. Choosing a month selects its busiest day. On a calendar date, use the left and right arrow keys to move between active days. Ties share a rank and appear in date order. A dot marks days that match either title search. The five-day total includes days with zero records. The day link shares the date and title searches. It omits revealed titles, local filters and the playlist.</p>
 <p>The colour sampler is a fixed selection. Width shows the share of pixels in each of six clusters on the archive thumbnail. Compression can affect the colours. Follow the record for the artwork and attribution. Search and colour sampling run locally. This page loads no skins, scripts or images from archive records.</p>
 <a href="./data/skins.json">Download the title index · JSON (6.3 MiB)</a>
 </section>

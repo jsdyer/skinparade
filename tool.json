@@ -1,7 +1,7 @@
 {
   "id": "skinparade",
   "title": "Skin Parade",
-  "description": "Search the Internet Archive’s Winamp skins, compare title trends and build a playlist of designs to revisit.",
+  "description": "Explore Winamp skins by archive date, compare two title searches and save a playlist of designs to revisit.",
   "category": "media",
   "tags": [
     "Winamp",
@@ -19,6 +19,6 @@
   "access": "browser",
   "data_info": {
     "mode": "reference",
-    "detail": "Internet Archive Winamp skin collection. Years refer to archive publication and can be later than the original artwork."
+    "detail": "Internet Archive Winamp Skins collection. UTC dates show when records went public and may be years later than the artwork."
   }
 }
